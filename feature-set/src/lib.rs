@@ -65,6 +65,7 @@ pub struct FeatureSnapshot {
     pub vote_account_initialize_v2: bool,
     pub direct_account_pointers_in_program_input: bool,
     pub enable_sha512_syscall: bool,
+    pub enable_multi3_syscall: bool,
     pub relax_fee_payer_constraint: bool,
     pub remove_inactive_stakes: bool,
     pub loader_v3_set_program_data_to_elf_length: bool,
@@ -168,6 +169,7 @@ impl From<&AHashMap<Pubkey, u64>> for FeatureSnapshot {
                 &direct_account_pointers_in_program_input::ID,
             ),
             enable_sha512_syscall: is_active(&enable_sha512_syscall::ID),
+            enable_multi3_syscall: is_active(&enable_multi3_syscall::ID),
             relax_fee_payer_constraint: is_active(&relax_fee_payer_constraint::ID),
             remove_inactive_stakes: is_active(&remove_inactive_stakes::ID),
             loader_v3_set_program_data_to_elf_length: is_active(
@@ -347,6 +349,7 @@ impl FeatureSet {
             direct_account_pointers_in_program_input: snapshot
                 .direct_account_pointers_in_program_input,
             enable_sha512_syscall: snapshot.enable_sha512_syscall,
+            enable_multi3_syscall: snapshot.enable_multi3_syscall,
             relax_fee_payer_constraint: snapshot.relax_fee_payer_constraint,
             loader_v3_set_program_data_to_elf_length: snapshot
                 .loader_v3_set_program_data_to_elf_length,
@@ -419,6 +422,7 @@ impl FeatureSet {
             vote_account_initialize_v2,
             direct_account_pointers_in_program_input,
             enable_sha512_syscall,
+            enable_multi3_syscall,
             relax_fee_payer_constraint,
             loader_v3_set_program_data_to_elf_length,
             early_instruction_trace_overflow_detection,
@@ -1559,6 +1563,10 @@ pub mod upgrade_bpf_stake_program_to_v5 {
 
 pub mod enable_sha512_syscall {
     solana_pubkey::declare_id!("s512oDwgx8hjMnaQjXfqqrZroVj4HvC6TkN3iSSWXCh");
+}
+
+pub mod enable_multi3_syscall {
+    solana_pubkey::declare_id!("MU1ti3U6qzMwbqT975cqUGkDLK1sHGqhK3aMr7HDrjp");
 }
 
 pub mod relax_post_exec_min_balance_check {
@@ -2765,6 +2773,7 @@ pub static FEATURE_NAMES: LazyLock<AHashMap<Pubkey, &'static str>> = LazyLock::n
             "SIMD-0431: Loader V3 minimum extend program size",
         ),
         (enable_sha512_syscall::id(), "SIMD-0512: SHA512 Syscall"),
+        (enable_multi3_syscall::id(), "SIMD-0645: sol_multi3 syscall"),
         (
             relax_post_exec_min_balance_check::id(),
             "SIMD-0392: Relaxation of post-execution min_balance check",
@@ -2922,6 +2931,15 @@ pub static FULL_INFLATION_FEATURE_PAIRS: LazyLock<AHashSet<FullInflationFeatureP
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[test]
+    fn test_multi3_runtime_feature_activation() {
+        let mut feature_set = FeatureSet::default();
+        assert!(!feature_set.runtime_features().enable_multi3_syscall);
+
+        feature_set.activate(&enable_multi3_syscall::ID, 42);
+        assert!(feature_set.runtime_features().enable_multi3_syscall);
+    }
 
     #[test]
     fn test_full_inflation_features_enabled_devnet_and_testnet() {

@@ -58,6 +58,7 @@ use {
 mod cpi;
 mod logging;
 mod mem_ops;
+mod multi3;
 mod sysvar;
 
 /// Error definitions
@@ -321,6 +322,7 @@ pub fn create_program_runtime_environment(
     let enable_big_mod_exp_syscall = feature_set.enable_big_mod_exp_syscall;
     let blake3_syscall_enabled = feature_set.blake3_syscall_enabled;
     let enable_sha512_syscall = feature_set.enable_sha512_syscall;
+    let enable_multi3_syscall = feature_set.enable_multi3_syscall;
     let disable_fees_sysvar = feature_set.disable_fees_sysvar;
     let last_restart_slot_syscall_enabled = feature_set.last_restart_slot_sysvar;
     let enable_poseidon_syscall = feature_set.enable_poseidon_syscall;
@@ -478,6 +480,14 @@ pub fn create_program_runtime_environment(
         enable_big_mod_exp_syscall,
         "sol_big_mod_exp",
         SyscallBigModExp
+    )?;
+
+    // Wrapping 128-bit multiplication
+    register_feature_gated_function!(
+        result,
+        enable_multi3_syscall,
+        "sol_multi3",
+        multi3::SyscallMulti3
     )?;
 
     // Poseidon
